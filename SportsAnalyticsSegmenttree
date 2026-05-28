@@ -1,0 +1,283 @@
+import java.util.Scanner;
+
+class Player {
+
+    int id;
+    String name;
+    int score;
+}
+
+class SegmentTree {
+
+    int[] tree;
+    Player[] players;
+    int n;
+
+    // Constructor
+    SegmentTree(Player[] inputPlayers) {
+
+        players = inputPlayers;
+
+        n = players.length;
+
+        tree = new int[4 * n];
+
+        buildTree(0, 0, n - 1);
+    }
+
+    // Build Segment Tree
+    void buildTree(int node, int start, int end) {
+
+        if (start == end) {
+
+            tree[node] = players[start].score;
+        }
+
+        else {
+
+            int mid = (start + end) / 2;
+
+            buildTree(2 * node + 1, start, mid);
+
+            buildTree(2 * node + 2, mid + 1, end);
+
+            tree[node] =
+                tree[2 * node + 1] +
+                tree[2 * node + 2];
+        }
+    }
+
+    // Range Query
+    int rangeQuery(int node, int start, int end, int l, int r) {
+
+        // No overlap
+        if (r < start || end < l) {
+            return 0;
+        }
+
+        // Complete overlap
+        if (l <= start && end <= r) {
+            return tree[node];
+        }
+
+        // Partial overlap
+        int mid = (start + end) / 2;
+
+        int leftSum =
+            rangeQuery(2 * node + 1, start, mid, l, r);
+
+        int rightSum =
+            rangeQuery(2 * node + 2, mid + 1, end, l, r);
+
+        return leftSum + rightSum;
+    }
+
+    // Update Score
+    void updateScore(int node, int start, int end,
+                     int index, int newScore) {
+
+        if (start == end) {
+
+            players[index].score = newScore;
+
+            tree[node] = newScore;
+        }
+
+        else {
+
+            int mid = (start + end) / 2;
+
+            if (index <= mid) {
+
+                updateScore(
+                    2 * node + 1,
+                    start,
+                    mid,
+                    index,
+                    newScore
+                );
+            }
+
+            else {
+
+                updateScore(
+                    2 * node + 2,
+                    mid + 1,
+                    end,
+                    index,
+                    newScore
+                );
+            }
+
+            tree[node] =
+                tree[2 * node + 1] +
+                tree[2 * node + 2];
+        }
+    }
+
+    // Display Players
+    void displayPlayers() {
+
+        for (int i = 0; i < n; i++) {
+
+            System.out.println(
+                "Player ID: " + players[i].id +
+                " -> Name: " + players[i].name +
+                " -> Score: " + players[i].score
+            );
+        }
+    }
+}
+
+public class Main2
+ {
+
+    public static void main(String[] args) {
+
+        Scanner sc = new Scanner(System.in);
+
+        System.out.println(
+            "SportsAnalytics – Athlete Performance System"
+        );
+
+        // Number of players
+        System.out.print("\nEnter number of players: ");
+
+        int n = sc.nextInt();
+
+        Player[] players = new Player[n];
+
+        // Input Player Details
+        for (int i = 0; i < n; i++) {
+
+            players[i] = new Player();
+
+            System.out.println(
+                "\nEnter Details of Player " + (i + 1)
+            );
+
+            System.out.print("Enter Player ID: ");
+
+            players[i].id = sc.nextInt();
+
+            sc.nextLine();
+
+            System.out.print("Enter Player Name: ");
+
+            players[i].name = sc.nextLine();
+
+            System.out.print("Enter Player Score: ");
+
+            players[i].score = sc.nextInt();
+        }
+
+        // Create Segment Tree
+        SegmentTree st = new SegmentTree(players);
+
+        int choice;
+
+        do {
+
+            System.out.println("\nMENU");
+
+            System.out.println("1. Display Players");
+
+            System.out.println("2. Range Query");
+
+            System.out.println("3. Update Player Score");
+
+            System.out.println("4. Exit");
+
+            System.out.print("\nEnter choice: ");
+
+            choice = sc.nextInt();
+
+            switch (choice) {
+
+                case 1:
+
+                    System.out.println(
+                        "\nPlayer Details:"
+                    );
+
+                    st.displayPlayers();
+
+                    break;
+
+                case 2:
+
+                    int l, r;
+
+                    System.out.print(
+                        "Enter range (start end): "
+                    );
+
+                    l = sc.nextInt();
+
+                    r = sc.nextInt();
+
+                    int total =
+                        st.rangeQuery(
+                            0,
+                            0,
+                            n - 1,
+                            l,
+                            r
+                        );
+
+                    System.out.println(
+                        "\nTotal Performance Score = " + total
+                    );
+
+                    break;
+
+                case 3:
+
+                    int index, newScore;
+
+                    System.out.print(
+                        "Enter player index: "
+                    );
+
+                    index = sc.nextInt();
+
+                    System.out.print(
+                        "Enter new score: "
+                    );
+
+                    newScore = sc.nextInt();
+
+                    st.updateScore(
+                        0,
+                        0,
+                        n - 1,
+                        index,
+                        newScore
+                    );
+
+                    System.out.println(
+                        "\nPlayer Score Updated Successfully"
+                    );
+
+                    break;
+
+                case 4:
+
+                    System.out.println(
+                        "\nExiting Program..."
+                    );
+
+                    break;
+
+                default:
+
+                    System.out.println(
+                        "\nInvalid Choice"
+                    );
+            }
+
+        } while (choice != 4);
+
+        sc.close();
+    }
+}
